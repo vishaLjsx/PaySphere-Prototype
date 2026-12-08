@@ -14,6 +14,18 @@ const { Transaction } = require("../schemas/transaction.schema");
 
 const JWT_SECRET = process.env.JWT_SECRET;
 
+const amountBody = zod.object({
+  amount: zod.number().positive().finite(),
+});
+
+// Users may only touch their own account.
+const ownAccountOnly = (req, res, next) => {
+  if (req.params.userId !== req.userId) {
+    return res.status(403).json({ message: "Unauthorized" });
+  }
+  next();
+};
+
 const signupBody = zod.object({
   username: zod.string().email(),
   firstName: zod.string(),
@@ -117,7 +129,7 @@ router.put("/", authMiddleware, async (req, res) => {
   }
 });
 
-router.get("/bulk", async (req, res) => {
+router.get("/bulk", authMiddleware, async (req, res) => {
   try {
     const filter = req.query.filter || "";
     const users = await User.find({
@@ -141,7 +153,7 @@ router.get("/bulk", async (req, res) => {
   }
 });
 
-router.get("/:userId/balance", async (req, res) => {
+router.get("/:userId/balance", authMiddleware, ownAccountOnly, async (req, res) => {
     try {
         const account = await Account.findOne({ user: req.params.userId });
         if (!account) return res.status(404).json({ message: "Account not found" });
@@ -153,12 +165,13 @@ router.get("/:userId/balance", async (req, res) => {
     }
 });
 
-router.post("/:userId/deposit", async (req, res) => {
-    const { amount } = req.body;
+router.post("/:userId/deposit", authMiddleware, ownAccountOnly, async (req, res) => {
+    const validation = amountBody.safeParse(req.body);
 
-    if (!amount || amount <= 0) {
+    if (!validation.success) {
         return res.status(400).json({ message: "Invalid amount" });
     }
+    const { amount } = validation.data;
 
     const account = await Account.findOneAndUpdate(
         { user: req.params.userId },
@@ -180,12 +193,13 @@ router.post("/:userId/deposit", async (req, res) => {
 });
 
 // ✅ Withdraw Money
-router.post("/:userId/withdraw", async (req, res) => {
-    const { amount } = req.body;
+router.post("/:userId/withdraw", authMiddleware, ownAccountOnly, async (req, res) => {
+    const validation = amountBody.safeParse(req.body);
 
-    if (!amount || amount <= 0) {
+    if (!validation.success) {
         return res.status(400).json({ message: "Invalid amount" });
     }
+    const { amount } = validation.data;
 
     const account = await Account.findOneAndUpdate(
         { user: req.params.userId, balance: { $gte: amount } },

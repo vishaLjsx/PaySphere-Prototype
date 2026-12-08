@@ -16,8 +16,6 @@ const connectDB = async () => {
 };
 connectDB();  
 
-mongoose.set("debug", true);  // Enable query logging
-
 const { User } = require('./schemas/users.schema');
 const { Account } = require('./schemas/account.schema');
 
