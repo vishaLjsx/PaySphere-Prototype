@@ -51,14 +51,18 @@ const Transfer = () => {
         {error && <p className="text-red-400 mb-4 text-center">{error}</p>}
         {success && <p className="text-green-400 mb-4 text-center">{success}</p>}
         <input
-          type="text"
-          placeholder="Recipient User ID"
+          type="email"
+          required
+          placeholder="Recipient's Email"
           value={to}
           onChange={(e) => setTo(e.target.value)}
           className="w-full p-3 mb-4 bg-gray-800 text-white border border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all duration-200"
         />
         <input
           type="number"
+          required
+          min="0.01"
+          step="0.01"
           placeholder="Amount"
           value={amount}
           onChange={(e) => setAmount(e.target.value)}
@@ -75,7 +79,7 @@ const Transfer = () => {
         isOpen={isPopupOpen}
         onClose={() => setIsPopupOpen(false)}
         onConfirm={handleConfirm}
-        message={`Confirm transfer of $${amount} to user ${to}?`}
+        message={`Confirm transfer of $${amount} to ${to}?`}
       />
     </div>
   );
