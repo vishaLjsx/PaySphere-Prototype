@@ -26,16 +26,23 @@ const ownAccountOnly = (req, res, next) => {
   next();
 };
 
+// Length limits match the user schema.
 const signupBody = zod.object({
-  username: zod.string().email(),
-  firstName: zod.string(),
-  lastName: zod.string(),
+  username: zod.string().trim().toLowerCase().email().max(30),
+  firstName: zod.string().trim().min(1).max(30),
+  lastName: zod.string().trim().min(1).max(30),
   password: zod.string().min(6),
 });
 
 router.post("/signup", async (req, res) => {
     try {
-        const { username, firstName, lastName, password } = req.body;
+        const validation = signupBody.safeParse(req.body);
+        if (!validation.success) {
+            return res.status(400).json({
+                message: "Enter a valid email (up to 30 characters), your first and last name, and a password of at least 6 characters"
+            });
+        }
+        const { username, firstName, lastName, password } = validation.data;
         const existingUser = await User.findOne({ username });
         if (existingUser) {
             return res.status(409).json({ message: "Email already taken" });
@@ -59,7 +66,11 @@ router.post("/signup", async (req, res) => {
         newUser.account = newAccount._id;
         await newUser.save();  
 
-        res.status(201).json({ message: "User created successfully", user: newUser });
+        // Never send the password hash back
+        res.status(201).json({
+            message: "User created successfully",
+            user: { _id: newUser._id, username, firstName, lastName }
+        });
     } catch (error) {
         console.error("Signup Error:", error);
         res.status(500).json({ message: "Internal Server Error" });
