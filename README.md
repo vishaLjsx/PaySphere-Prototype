@@ -2,10 +2,6 @@
 
 A digital wallet prototype. Users sign up, check their balance, and send play money to each other by email. No real money is involved.
 
-Based on [vinit-solanki/PaySphere-Prototype](https://github.com/vinit-solanki/PaySphere-Prototype). The original app is their work. My changes are listed below.
-
-## What I changed
-
 - **Protected accounts:** users can view, deposit to and withdraw from only their own account. Searching for users now needs a login.
 - **Blocked bad transfers:** the server rejects zero, negative and invalid amounts, unknown recipients, and transfers to yourself.
 - **Secured sign-up:** the server now checks the email, name and password, and no longer sends the password hash back to the browser.
